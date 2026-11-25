@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBL Car Toolkit — Privacy &amp; data</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 48rem; margin: 0 auto; padding: 1.5rem; font: 1rem/1.6 system-ui, sans-serif; }
+    h1, h2 { line-height: 1.25; }
+    h2 { margin-top: 1.75rem; }
+    a { color: #995b35; overflow-wrap: anywhere; }
+    li { margin-bottom: .6rem; }
+    .meta { font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <h1>Privacy &amp; data</h1>
+  <p><strong>SBL Car Toolkit</strong><br>Android package: dk.sobola.borntest<br>Also presented in Android Auto as SBL Toolkit and SBL Karaoke. This is a personal hobby project.</p>
+  <p class="meta">Effective: 25 November 2026 · Applies to version 1.0.13</p>
+  <p>Contact the publisher about privacy or this policy at <a href="mailto:sonny@sobola.dk">sonny@sobola.dk</a>. Do not send passwords, API secrets or complete trip histories in a support request.</p>
+
+  <h2>What the app does</h2>
+  <p>The app helps you find public charging points, review charging and trip information from an existing MinCUPRA account, and follow lyrics for music playing in Spotify. These features are optional. The public charging map does not require a MinCUPRA or Spotify login. You can search for a place without granting location permission. Monta credentials are optional and only used for the Monta integration.</p>
+  <p>This version has no advertising, analytics or crash-reporting SDK and no app-operated account or central history database. It connects directly from your device to the services described below. Those services receive the requests needed for the selected feature, including ordinary network information such as your IP address, request time and app user agent. Their own policies govern their server logs, account records and retention; this app cannot delete those records.</p>
+
+  <h2>Vehicle account and saved history</h2>
+  <p>If you choose to sign in to MinCUPRA, the app sends your email address and password over HTTPS to Connected Cars' authentication service, then uses the resulting access token and vehicle identifier to request your vehicle information. This may include the vehicle name, battery percentage, range, odometer, charging sessions, trip times, distances, addresses, GPS positions and recorded speeds. It does not send those downloaded histories to a publisher-operated server.</p>
+  <p>The app stores downloaded histories privately on your device so they can be displayed again. Route details are downloaded when requested. A remembered email address, vehicle selection, home address and coordinates, home confirmation/radius, price settings and estimates may also be saved locally. Opening a route map can disclose the displayed geographical area to the map tile provider, as explained below.</p>
+  <p>The car's Refresh readings action can use your existing remembered login to request battery and range data. It verifies the selected vehicle and saves those readings separately on the phone, preserving their source dates. It does not download trip or charging history. Delete saved history removes this saved vehicle snapshot too. Saved charger favourites retain directory details and coordinates for later navigation, but do not retain live availability as a permanent status.</p>
+  <p>If you choose to remember the MinCUPRA login, the saved login credentials are encrypted with an Android Keystore-backed AES-GCM key. Optional saved Monta client credentials use a separate Keystore-backed key. This does not mean every app file is encrypted by the app: saved histories, settings and caches are held in Android's private app storage. Android backup is disabled for this app.</p>
+
+  <h2>Charging maps, location and place search</h2>
+  <ul>
+    <li><strong>Device or car location:</strong> when you allow location access and use location-based charging features, the app reads the location supplied by Android or Android Auto. It uses this to position the map and search nearby. The phone requests approximate location permission. This app does not run a background trip-recording service; saved trips come from your connected vehicle account.</li>
+    <li><strong>GeoFA:</strong> the public directory request sends the visible map boundaries to GeoFA/GeoDanmark. This reveals the searched area and may reveal your vicinity if the view is centred on you, your home or a saved destination.</li>
+    <li><strong>OpenStreetMap:</strong> the phone's charger and trip maps request map tiles from tile.openstreetmap.org. Tile coordinates reveal the displayed area. A close view of a route, home or destination may reveal a more specific location even if you did not use the Locate me button.</li>
+    <li><strong>Geocoding:</strong> place searches and converting a configured home address to coordinates use Android's geocoding service. Your entered search text or address is passed to the geocoding provider selected by your device.</li>
+    <li><strong>Public charging feeds:</strong> Spirii and OK feeds provide charger locations and status. OK's public feed address is obtained from the Danish National Access Point. These country-wide feed requests do not include your phone coordinates. Connecting Monta sends the client ID and client secret you provide directly to Monta for a token, then uses that token for its directory and status API.</li>
+    <li><strong>Navigation:</strong> if you choose Navigate, the destination coordinates are passed to Google Maps on the phone or a compatible navigation app through Android Auto. That app handles the route and its own privacy choices.</li>
+  </ul>
+  <p>Favourites, selected filters, charger identifier corrections and the last map centre may be stored on the device. Availability is supplied by external feeds. Missing, old or invalid reports are shown as unknown rather than treated as available. A directory entry or saved place is not evidence of live availability.</p>
+
+  <h2>Spotify and lyrics</h2>
+  <p>Spotify detection is optional. Android's notification access is a broad permission; this app uses it to access Spotify's active media session. The implementation selects Spotify's package and does not read message notification contents. It reads track title, artist, album, duration, playback position and available artwork. Playback actions are sent locally to Spotify; Spotify remains responsible for the music and your Spotify account.</p>
+  <p>To look up lyrics, the app sends track title, artist, album when available, and duration to LRCLIB at lrclib.net. A fallback search may send the track title. This reveals the music being looked up to LRCLIB. The app does not ask for your Spotify password, record microphone input or upload audio. Artwork may be read locally or requested from the HTTPS image address supplied by Spotify.</p>
+  <p>Successfully fetched lyrics are cached privately on the device for offline reuse, up to 100 tracks or approximately 10 MB, with older entries removed as the limit is reached. A timed LRC file that you select through Android's document picker is read locally and used for the current track; this import feature does not upload the file. Experimental lyric display in the car is intended for parked use and is limited by the car host.</p>
+
+  <h2>Other network requests</h2>
+  <p>The app can read public OK electricity prices to help calculate estimates. This does not send charging histories or payment details to OK. Links you choose to open, including provider setup and map licence pages, are handled by your browser or another app under that service's own policy.</p>
+
+  <h2>Retention and your controls</h2>
+  <p>Saved histories and settings remain locally until removed by the relevant app control, Android's Clear storage, or uninstalling the app. Cached maps and public directory data have refresh periods, but an expired file may remain on disk until replaced or app storage is cleared. Lyrics remain until removed through cache eviction or app storage removal. In-memory access tokens and feed data may remain until disconnected or the app process ends.</p>
+  <ul>
+    <li><strong>Delete saved history:</strong> removes downloaded charging/year and trip history files. It does not remove your configured home, preferences or remembered login.</li>
+    <li><strong>Forget saved login:</strong> removes the remembered encrypted MinCUPRA credentials and disconnects the current account session. It does not erase histories already downloaded, the remembered email field, home settings or favourites. Use Delete saved history as well, or Clear storage, if you want to remove them.</li>
+    <li><strong>Disconnect Monta:</strong> removes saved Monta credentials and the current Monta connection. It does not erase map favourites or data held by Monta.</li>
+    <li><strong>Revoke access:</strong> use Android's app permissions to revoke location access, and Notification access settings to turn off Spotify detection. You can revoke Monta API credentials through Monta. These actions do not themselves erase files already saved in this app.</li>
+    <li><strong>Remove all local app data:</strong> use Android Settings → Apps → SBL Car Toolkit → Storage → Clear storage, or uninstall the app. This removes app settings, saved histories, favourites, cached data and the app's remembered credentials.</li>
+  </ul>
+  <p>The app does not create an SBL user account. Removing local data or uninstalling it does not close your MinCUPRA/Connected Cars, Monta or Spotify account or remove their records. Direct account deletion and access requests concerning those services to the relevant provider. For data or correspondence you send to the publisher for support, contact <a href="mailto:sonny@sobola.dk">sonny@sobola.dk</a> to ask about access or deletion; retain only the information necessary to explain your request.</p>
+
+  <h2>Security and external services</h2>
+  <p>The app's own HTTP network requests use HTTPS, and saved login secrets use the encryption described above. External apps and Android-provided services handle their own communications. No software or storage method can guarantee absolute security. You should keep your device protected and avoid sharing account secrets.</p>
+  <p>The app is an independent toolkit, not an official CUPRA, Connected Cars, Monta, Spirii, OK, Spotify or LRCLIB application. External services may change, require their own accounts, restrict access or retain their own request information.</p>
+
+  <h2>Policy changes</h2>
+  <p>Changes to app data handling will be reflected in an updated policy and effective date. The policy is available in the app's Privacy &amp; data screen. The publisher's privacy contact is <a href="mailto:sonny@sobola.dk">sonny@sobola.dk</a>.</p>
+</body>
+</html>
