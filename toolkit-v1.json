@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "menu": "large",
+  "karaoke": "standard",
+  "spotifySeconds": 3,
+  "lyricsTimeoutSeconds": 8,
+  "lyricsRetries": 3,
+  "lyricsOffsetMs": 0,
+  "feedSeconds": 60,
+  "radiusKm": 20,
+  "directoryMinutes": 10,
+  "vehicleMinutes": 5,
+  "ok": true,
+  "spirii": true,
+  "monta": true
+}
