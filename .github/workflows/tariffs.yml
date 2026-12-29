@@ -9,13 +9,11 @@ jobs:
     steps:
       - name: Read public API documentation without credentials
         run: |
-          curl -fsSL --max-time 30 https://data.elprisapi.dk/docs/ > docs.html
-          head -c 4000 docs.html
-          grep -Ei 'openapi|swagger|tarif|rate.limit|\.json' docs.html | cut -c1-320 | head -80
+          curl -fsSL --max-time 30 https://data.elprisapi.dk/docs/openapi.yaml > schema
           python3 - <<'PY'
           import re
-          s=open('docs.html').read()
-          for line in s.splitlines():
-              if re.search('openapi|swagger|tarif|limit|json|yaml|redoc|src=',line,re.I):
-                  print('::notice::'+line.strip()[:500].replace('%','%25'))
+          s=open('schema').read()
+          for n,line in enumerate(s.splitlines()):
+              if re.match('  /',line) or re.search('tariff|tarif|rate limit|requests per|operatør|operator|moms|vat|server|https://data.elprisapi.dk/api',line,re.I):
+                  print('::notice::'+str(n)+' '+line.strip()[:400].replace('%','%25'))
           PY
