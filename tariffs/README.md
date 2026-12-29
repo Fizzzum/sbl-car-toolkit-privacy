@@ -8,3 +8,7 @@ A missing or ambiguous row leaves the existing archive unchanged. Archived month
 - https://skat.dk/erhverv/afgifter-paa-varer-og-ydelser-punktafgifter/nyhedsbrev-afgifter/midlertidig-nedsaettelse-af-elafgiften-i-2026-og-2027
 
 Daily runs append up to three missing completed months starting January 2027, without requests when current. Manual verification checks the October 2026 clock change and January 2027 national tariffs against published rates. January hourly verification runs once January ends. The app caches verified entries offline.
+
+## OK energy component
+
+ok-west-v1.txt stores VAT-inclusive DKK/kWh from the previous-month OK El Højt Forbrug table at https://www.ok.dk/privat/produkter/el/priser (west of Storebælt, without wind premium). November 2026 was observed on 7 and 29 December at 219.29 øre/kWh. From day five, check daily until recorded. Reject ambiguous tables and repeats of the last price pending verification. Skipped months stay missing. A user can supply a missing monthly energy price locally from their bill.
