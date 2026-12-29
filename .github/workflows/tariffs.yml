@@ -13,7 +13,29 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('schema').read()
-          rows=[str(n)+' '+l.strip() for n,l in enumerate(s.splitlines()) if re.match('  /',l) or re.search('tariff|tarif|rate limit|requests per|operatør|operator|moms|vat|server|https://data.elprisapi.dk/api|[0-9] requests|api-key',l,re.I)]
-          for i in range(0,len(rows),45):
-              print('::notice::'+' | '.join(rows[i:i+45]).replace('%','%25'))
+          for i,j in [(6,16),(40,64),(122,156),(390,417),(456,505),(540,625)]:
+              print("::notice::"+" ".join(l.strip() for l in s.splitlines()[i:j]).replace("%","%25"))
+          PY
+      - name: Identify TREFOR and available tariff periods
+        env:
+          ELPRISAPI_KEY: ${{ secrets.ELPRISAPI_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request as u,time
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*a):return None
+          key=os.environ['ELPRISAPI_KEY']
+          if not key:raise SystemExit("Missing repository secret")
+          for endpoint in ['operators','tariffs/system']:
+              try:
+                  req=u.Request('https://data.elprisapi.dk/api/v1/'+endpoint,headers={'X-Api-Key':key})
+                  with u.build_opener(NoRedirect).open(req,timeout=25) as r:
+                      data=json.load(r)
+                      print("::notice::"+str({k:v for k,v in r.headers.items() if 'ratelimit' in k.lower() and v.isdigit()}))
+                  if endpoint=='operators':
+                      print("::notice::"+str([{k:x.get(k) for k in ('slug','name','company')} for x in data['operators'] if 'trefor' in str(x).lower()]))
+                  else:
+                      print('::notice::'+str({k:[{a:b for a,b in x.items() if isinstance(b,(float,int)) or str(b).startswith(('202','201'))} for x in v if '2027' in str(x) or '2026' in str(x)] for k,v in data['tariffs'].items()}))
+              except Exception as e:raise SystemExit(str(getattr(e,'code',type(e).__name__))) from None
+              time.sleep(3)
           PY
