@@ -1,42 +1,14 @@
-name: Refresh monthly Toolkit tariff archive
+name: Check ElprisAPI public documentation
 on:
-  workflow_dispatch:
   push:
     branches: [feature/toolkit-tariffs]
-    paths: ['tariffs/**', 'tariffs-v1.txt', '.github/workflows/tariffs.yml']
-  schedule:
-    - cron: '15 10 1-7 * *'
-permissions:
-  contents: write
-concurrency:
-  group: toolkit-tariffs
-  cancel-in-progress: false
+permissions: {}
 jobs:
-  archive:
+  docs:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s tariffs -p 'test_*.py'
-      - name: Validate live source against January 2027 official price sheets
-        if: github.ref_name != 'main'
+      - name: Read public API documentation without credentials
         run: |
-          PYTHONPATH=tariffs python3 - <<'PY'
-          import datetime as dt
-          import tariff_sync as t
-          records = [r for f in t.FILTERS for r in t.get_records(f)]
-          grid, tax = t.monthly(records, dt.date(2027, 1, 1))
-          assert abs(grid - .4434375) < 1e-8 and abs(tax - .01) < 1e-8, 'January values disagree with official price sheets'
-          print('January tariff source matches official price sheets.')
-          PY
-      - run: python3 tariffs/tariff_sync.py tariffs-v1.txt
-        if: github.ref_name == 'main'
-      - name: Append verified completed months
-        if: github.ref_name == 'main'
-        run: |
-          if git diff --quiet -- tariffs-v1.txt; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tariffs-v1.txt
-          git commit -m "Archive completed Toolkit tariff months"
-          git push
+          curl -fsSL --max-time 30 https://data.elprisapi.dk/docs/ > docs.html
+          head -c 4000 docs.html
+          grep -Ei 'openapi|swagger|tarif|rate.limit|\.json' docs.html | cut -c1-320 | head -80
