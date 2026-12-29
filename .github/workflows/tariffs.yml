@@ -1,0 +1,71 @@
+name: Refresh monthly Toolkit tariff archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/toolkit-tariffs]
+    paths: ['tariffs/**', 'tariffs-v1.txt', 'ok-west-v1.txt', '.github/workflows/tariffs.yml']
+  schedule:
+    - cron: '17 10 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: toolkit-tariffs
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tariffs
+      - name: Compare live TREFOR C and national charges with published rates
+        if: github.event_name != 'schedule'
+        env:
+          ELPRISAPI_KEY: ${{ secrets.ELPRISAPI_KEY }}
+        run: python3 tariffs/tariff_sync.py --verify
+  archive:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate completed months
+        env:
+          ELPRISAPI_KEY: ${{ secrets.ELPRISAPI_KEY }}
+        run: python3 tariffs/tariff_sync.py tariffs-v1.txt
+      - name: Append verified months
+        run: |
+          if git diff --quiet -- tariffs-v1.txt; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tariffs-v1.txt
+          git commit -m "Archive completed Toolkit tariff months"
+          git push
+  ok:
+    needs: [verify, archive]
+    if: always() && !cancelled() && needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Check public OK table
+        if: github.event_name != 'schedule'
+        run: PYTHONPATH=tariffs python3 -c 'import ok_west; print(ok_west.fetch())'
+      - name: Record previous month when published
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python3 tariffs/ok_west.py
+          if git diff --quiet -- ok-west-v1.txt; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ok-west-v1.txt
+          git commit -m "Archive previous OK El Højt Forbrug West price"
+          git push
