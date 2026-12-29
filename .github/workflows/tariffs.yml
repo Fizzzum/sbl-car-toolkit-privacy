@@ -7,15 +7,6 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - name: Read public API documentation without credentials
-        run: |
-          curl -fsSL --max-time 30 https://data.elprisapi.dk/docs/openapi.yaml > schema
-          python3 - <<'PY'
-          import re
-          s=open('schema').read()
-          for i,j in [(6,16),(40,64),(122,156),(390,417),(456,505),(540,625)]:
-              print("::notice::"+" ".join(l.strip() for l in s.splitlines()[i:j]).replace("%","%25"))
-          PY
       - name: Identify TREFOR and available tariff periods
         env:
           ELPRISAPI_KEY: ${{ secrets.ELPRISAPI_KEY }}
@@ -26,16 +17,18 @@ jobs:
               def redirect_request(self,*a):return None
           key=os.environ['ELPRISAPI_KEY']
           if not key:raise SystemExit("Missing repository secret")
-          for endpoint in ['operators','tariffs/system']:
+          for endpoint in ['operators/trefor-el-net','prices/dk1/trefor-el-net?unit=dkk&start=2026-10-01&end=2026-10-31','prices/dk1/trefor-el-net?unit=dkk&start=2027-01-01&end=2027-01-31']:
               try:
                   req=u.Request('https://data.elprisapi.dk/api/v1/'+endpoint,headers={'X-Api-Key':key})
                   with u.build_opener(NoRedirect).open(req,timeout=25) as r:
                       data=json.load(r)
-                      print("::notice::"+str({k:v for k,v in r.headers.items() if 'ratelimit' in k.lower() and v.isdigit()}))
-                  if endpoint=='operators':
-                      print("::notice::"+str([{k:x.get(k) for k in ('slug','name','company')} for x in data['operators'] if 'trefor' in str(x).lower()]))
+                  if endpoint.startswith('operators'):
+                      print("::notice::"+str({k:v for k,v in data.items() if k in ['slug','name','company','charge_codes','current_tariff_prices','active_charge_codes']})[:1500])
                   else:
-                      print('::notice::'+str({k:[{a:b for a,b in x.items() if isinstance(b,(float,int)) or str(b).startswith(('202','201'))} for x in v if '2027' in str(x) or '2026' in str(x)] for k,v in data['tariffs'].items()}))
-              except Exception as e:raise SystemExit(str(getattr(e,'code',type(e).__name__))) from None
-              time.sleep(3)
+                      p=data['prices']
+                      print("::notice::"+str((data.get("unit"),data.get("operator"),data.get("start"),data.get("end"),len(p),p[:1],p[-1:],sorted(set(h['grid_tariff'] for h in p)))))
+              except Exception as e:
+                  print('::notice::'+str(getattr(e,'code',type(e).__name__)))
+                  if getattr(e,'code',0)==429:break
+              time.sleep(5)
           PY
